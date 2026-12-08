@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
-from bot.handlers import text_handler
+from bot.handlers import group_handler, text_handler
 
 logging.basicConfig(
     level=logging.INFO,
@@ -26,6 +26,7 @@ async def main():
     bot = Bot(token=token)
     dp = Dispatcher(storage=MemoryStorage())
 
+    dp.include_router(group_handler.router)
     dp.include_router(text_handler.router)
 
     me = await bot.get_me()
