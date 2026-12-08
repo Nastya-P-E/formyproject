@@ -13,6 +13,7 @@ from bot.services.file_analyzer import analyze_document, MAX_FILE_SIZE
 
 
 router = Router(name="text_handler")
+router.message.filter(F.chat.type == "private")
 
 VERDICT_EMOJI = {"low": "🟢", "medium": "🟡", "high": "🔴", "unchecked": "⚪"}
 VERDICT_LABEL = {"low": "Низкий риск", "medium": "Средний риск", "high": "Высокий риск", "unchecked": "Безопасность не определена"}
