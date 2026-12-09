@@ -235,13 +235,16 @@ async def handle_text(message: Message, state: FSMContext):
         return
 
     current = await state.get_state()
+    is_private = message.chat.type == "private"
+    is_waiting = current in (
+        ScanStates.waiting_for_message.state,
+        ScanStates.waiting_for_link.state,
+    )
 
-    if current == ScanStates.waiting_for_document.state:
-        await message.answer("Ожидаю документ до 10 МиБ. /stop — отменить ожидание.")
+    if not is_private and not is_waiting:
         return
-
     if current == ScanStates.waiting_for_link.state:
-        reply = await _url_response(text)
+        reply = _format_url_result(text)
         await message.reply(reply, parse_mode="HTML", disable_web_page_preview=True)
         await state.clear()
         return
@@ -250,7 +253,7 @@ async def handle_text(message: Message, state: FSMContext):
 
     urls = extract_urls(text)
     for u in urls[:3]:
-        reply += "\n\n" + await _url_response(u)
+        reply += "\n\n" + _format_url_result(u)
 
     await message.reply(reply, parse_mode="HTML", disable_web_page_preview=True)
 
