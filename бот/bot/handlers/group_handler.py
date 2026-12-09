@@ -1,6 +1,7 @@
 """Passive warnings in groups; no deletion, bans or external URL requests."""
 import asyncio
 import os
+import logging
 import time
 from html import escape
 
@@ -65,11 +66,11 @@ async def group_message(message: Message):
     if len(_last_warning) >= 1024:
         _last_warning.pop(next(iter(_last_warning)))
     _last_warning[message.chat.id] = now
-    if os.getenv('GROUP_REACTIONS', 'false').lower() == 'true':
+    if os.getenv('GROUP_REACTIONS', 'true').lower() == 'true':
         try:
             await message.react([ReactionTypeEmoji(emoji='🤔')])
-        except TelegramAPIError:
-            pass  # Reactions may be disabled; the warning must still be sent.
+        except TelegramAPIError as exc:
+            logging.getLogger(__name__).warning('Group reaction failed in chat %s (%s); sending warning', message.chat.id, type(exc).__name__)
     lines = ['⚠️ <b>В сообщении есть признаки мошенничества</b>',
              f'Оценка подозрительности: {score:.1f}/100 (не вероятность)']
     lines.extend('• ' + escape(s.reason) for s in signals[:3])

@@ -62,3 +62,15 @@ class GroupTests(unittest.IsolatedAsyncioTestCase):
             await groups.group_message(msg)
             reply.assert_awaited_once()
         groups._last_warning.clear()
+
+    async def test_default_reaction_precedes_warning(self):
+        events=[]
+        async def react(self,reactions):
+            self_test.assertEqual(reactions[0].emoji,'🤔')
+            events.append('reaction')
+        async def reply(self,*args,**kwargs):events.append('warning')
+        self_test=self
+        msg=Message(message_id=1,date=datetime.now(timezone.utc),chat=Chat(id=998,type='group'),from_user=User(id=42,is_bot=False,first_name='Test'),text='Мама я попал в беду срочно переведи денег на этот номер')
+        with patch.dict('os.environ',{},clear=True),patch.object(Message,'react',react),patch.object(Message,'reply',reply):
+            await groups.group_message(msg)
+        self.assertEqual(events,['reaction','warning'])
